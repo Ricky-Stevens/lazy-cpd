@@ -5,8 +5,23 @@ import { ActivityBlade, type ActivityBladeData } from "@/components/activities/a
 import { ActivityCard, type ActivityCardData } from "@/components/activities/activity-card";
 import { ActivityRow } from "@/components/activities/activity-row";
 import { CountUp } from "@/components/effects/count-up";
-import { useInfiniteActivities } from "@/hooks/use-activities";
+import { type ActivityWithJoins, useInfiniteActivities } from "@/hooks/use-activities";
 import type { ActivityStatusValue } from "@/lib/validations/activity";
+
+/** Whether an activity passes the timeline's status and type filters (an empty filter matches everything). */
+export function matchesTimelineFilters(
+	activity: ActivityWithJoins,
+	statusFilter: ActivityStatusValue[],
+	typeFilter: string[],
+) {
+	if (statusFilter.length > 0 && !statusFilter.includes(activity.status as ActivityStatusValue)) {
+		return false;
+	}
+	if (typeFilter.length > 0 && !typeFilter.includes(activity.formatId)) {
+		return false;
+	}
+	return true;
+}
 
 function TimelineContent({
 	grouped,
@@ -122,15 +137,7 @@ export function TimelineView({
 
 	const allActivities = useMemo(() => {
 		const activities = data?.pages.flatMap((p) => p.data) ?? [];
-		return activities.filter((a) => {
-			if (statusFilter.length > 0 && !statusFilter.includes(a.status as ActivityStatusValue)) {
-				return false;
-			}
-			if (typeFilter.length > 0 && !typeFilter.includes(a.formatId)) {
-				return false;
-			}
-			return true;
-		});
+		return activities.filter((a) => matchesTimelineFilters(a, statusFilter, typeFilter));
 	}, [data, statusFilter, typeFilter]);
 
 	const grouped = useMemo(() => {
