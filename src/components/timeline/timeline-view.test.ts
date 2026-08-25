@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { matchesTimelineFilters } from "./timeline-view";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { currentMonthKey, matchesTimelineFilters } from "./timeline-view";
 
 function activity(status: string, formatId: string) {
 	return { status, formatId } as Parameters<typeof matchesTimelineFilters>[0];
@@ -28,5 +28,25 @@ describe("matchesTimelineFilters", () => {
 		expect(matchesTimelineFilters(a, ["completed"], ["fmt1"])).toBe(true);
 		expect(matchesTimelineFilters(a, ["completed"], ["fmt2"])).toBe(false);
 		expect(matchesTimelineFilters(a, ["upcoming"], ["fmt1"])).toBe(false);
+	});
+});
+
+describe("currentMonthKey", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("returns a year and month key for the current date", () => {
+		vi.setSystemTime(new Date(2026, 7, 25));
+		expect(currentMonthKey()).toBe("2026-08");
+	});
+
+	it("pads a single digit month", () => {
+		vi.setSystemTime(new Date(2026, 0, 1));
+		expect(currentMonthKey()).toBe("2026-01");
 	});
 });

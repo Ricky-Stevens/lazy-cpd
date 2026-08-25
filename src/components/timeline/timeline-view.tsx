@@ -23,7 +23,7 @@ export function matchesTimelineFilters(
 	return true;
 }
 
-function currentMonthKey() {
+export function currentMonthKey() {
 	const now = new Date();
 	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
