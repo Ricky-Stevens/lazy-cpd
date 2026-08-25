@@ -94,12 +94,14 @@ function TimelineContent({
 
 export function TimelineView({
 	yearFilter,
-	activityFilter,
+	statusFilter,
+	typeFilter,
 	viewMode,
 	initialActivities,
 }: Readonly<{
 	yearFilter: "all" | number;
-	activityFilter: ActivityStatusValue | "all";
+	statusFilter: ActivityStatusValue[];
+	typeFilter: string[];
 	viewMode: "grid" | "rows";
 	initialActivities?: Parameters<typeof useInfiniteActivities>[1];
 }>) {
@@ -109,19 +111,27 @@ export function TimelineView({
 			f.from = `${yearFilter}-01-01`;
 			f.to = `${yearFilter}-12-31`;
 		}
-		if (activityFilter !== "all") {
-			f.status = activityFilter;
-		}
 		return f;
-	}, [yearFilter, activityFilter]);
-	const isDefaultFilters = yearFilter === "all" && activityFilter === "all";
+	}, [yearFilter]);
+	const isDefaultFilters = yearFilter === "all";
 	const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteActivities(
 		filters,
 		isDefaultFilters ? initialActivities : undefined,
 	);
 	const [bladeActivityId, setBladeActivityId] = useState<string | null>(null);
 
-	const allActivities = useMemo(() => data?.pages.flatMap((p) => p.data) ?? [], [data]);
+	const allActivities = useMemo(() => {
+		const activities = data?.pages.flatMap((p) => p.data) ?? [];
+		return activities.filter((a) => {
+			if (statusFilter.length > 0 && !statusFilter.includes(a.status as ActivityStatusValue)) {
+				return false;
+			}
+			if (typeFilter.length > 0 && !typeFilter.includes(a.formatId)) {
+				return false;
+			}
+			return true;
+		});
+	}, [data, statusFilter, typeFilter]);
 
 	const grouped = useMemo(() => {
 		if (allActivities.length === 0) return [];
